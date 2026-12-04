@@ -48,6 +48,10 @@ class KCFGEP_Admin {
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 
 		$post_id = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
+		// 標準のメディアアップロード(async-upload.php)と同じく、編集できない記事には添付しない。
+		if ( $post_id && ! current_user_can( 'edit_post', $post_id ) ) {
+			wp_send_json_error( array( 'message' => '権限がありません。' ) );
+		}
 
 		$attachment_id = media_handle_sideload( $_FILES['file'], $post_id );
 		if ( is_wp_error( $attachment_id ) ) {
